@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>元企划 - KingMaker2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF3333',
+                        secondary: '#FFFFFF',
+                        accent: '#FFDDDD',
+                        dark: '#0A0A16',
+                        card: '#2D0000',
+                        cardLight: '#330000',
+                        redBorder: '#FF0000',
+                        darkRed: '#4A0000',
+                    },
+                    fontFamily: {
+                        future: ['Orbitron', 'Rajdhani', 'sans-serif'],
+                        classic: ['"经典特黑简"', 'simhei', '黑体', 'sans-serif'],
+                        sans: ['simhei', '黑体', 'Heiti SC', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .smoke-bg {
+                background-color: theme('colors.darkRed');
+                background-image: 
+                    radial-gradient(circle at 20% 30%, rgba(255,255,255,0.1) 0%, transparent 40%),
+                    radial-gradient(circle at 80% 20%, rgba(255,255,255,0.12) 0%, transparent 45%),
+                    radial-gradient(circle at 40% 70%, rgba(255,255,255,0.08) 0%, transparent 35%),
+                    radial-gradient(circle at 60% 90%, rgba(255,255,255,0.1) 0%, transparent 40%);
+                background-attachment: fixed;
+                position: relative;
+            }
+            .smoke-bg::after {
+                content: '';
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(to bottom, transparent 0%, rgba(255,255,255,0.05) 50%, transparent 100%);
+                animation: smokeFlow 15s linear infinite;
+                pointer-events: none;
+            }
+            @keyframes smokeFlow {
+                0% { transform: translateY(-100%); }
+                100% { transform: translateY(100%); }
+            }
+            
+            .red-outer-border {
+                border: 3px solid theme('colors.redBorder');
+                box-shadow: 0 0 15px rgba(255,0,0,0.6);
+            }
+            .red-inner-border {
+                border: 2px solid theme('colors.primary');
+                box-shadow: 0 0 10px rgba(255,51,51,0.5) inset;
+            }
+            
+            .crown {
+                position: absolute;
+                top: -30px;
+                left: 50%;
+                transform: translateX(-50%);
+                color: #FFD700;
+                text-shadow: 0 0 15px #FFD700;
+                z-index: 10;
+                font-size: 3.2rem;
+            }
+            
+            .section-title {
+                font-family: theme('fontFamily.future');
+                color: theme('colors.secondary');
+                text-align: center;
+                text-shadow: 0 0 8px theme('colors.primary');
+                margin-bottom: 1.5rem;
+                font-weight: 800;
+                letter-spacing: 2px;
+            }
+            .top-section-title {
+                color: theme('colors.secondary');
+                text-shadow: 0 0 12px theme('colors.primary');
+            }
+            
+            .row-container {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 2rem;
+                justify-content: center;
+            }
+            .sub-row {
+                display: flex;
+                width: 100%;
+                gap: 2rem;
+                justify-content: center;
+                margin-bottom: 1.5rem;
+            }
+            .sub-row:last-child {
+                margin-bottom: 0;
+            }
+            
+            .member-card {
+                flex: 0 0 calc(25% - 1.5rem);
+                min-width: 200px;
+                max-width: 240px;
+            }
+            .top2-3-card {
+                flex: 0 0 auto;
+                min-width: 230px;
+                max-width: 270px;
+            }
+            .top1-card {
+                flex: 0 0 auto;
+                min-width: 260px;
+                max-width: 300px;
+                margin-top: -25px;
+                z-index: 20;
+            }
+            
+            .rank-badge {
+                font-family: theme('fontFamily.future');
+                font-weight: 800;
+                font-size: 1.5rem;
+                padding: 0.5rem 1.2rem;
+                margin-bottom: 0.8rem !important;
+            }
+            .member-name {
+                font-family: theme('fontFamily.classic');
+                font-size: 2.2rem;
+                margin-bottom: 0.8rem !important;
+                line-height: 1.2;
+            }
+            
+            .red-badge {
+                background-color: rgba(255,51,51,0.2);
+                color: theme('colors.accent');
+                border: 1px solid theme('colors.primary');
+            }
+            
+            .triangle-up {
+                clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            }
+            
+            .logo-img {
+                max-width: 90%;
+                height: auto;
+                max-height: 400px;
+                filter: drop-shadow(0 0 12px theme('colors.primary'));
+                margin-bottom: 1rem;
+            }
+            
+            .slogan-image {
+                width: 100%;
+                height: auto;
+                margin: 1rem 0;
+            }
+            
+            .vote-modal {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.7);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 100;
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.3s ease;
+            }
+            .vote-modal.active {
+                opacity: 1;
+                visibility: visible;
+            }
+            .modal-content {
+                background-color: theme('colors.card');
+                border: 2px solid theme('colors.primary');
+                border-radius: 8px;
+                padding: 2rem;
+                width: 90%;
+                max-width: 400px;
+                text-align: center;
+                box-shadow: 0 0 20px rgba(255,51,51,0.5);
+            }
+            .vote-amount {
+                width: 100%;
+                padding: 0.8rem;
+                margin: 1rem 0;
+                border: 2px solid theme('colors.primary');
+                border-radius: 4px;
+                background-color: theme('colors.cardLight');
+                color: white;
+                font-size: 1.2rem;
+                text-align: center;
+            }
+            .vote-options {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                justify-content: center;
+                margin-bottom: 1rem;
+            }
+            .vote-option {
+                padding: 0.5rem 1rem;
+                background-color: theme('colors.cardLight');
+                border: 1px solid theme('colors.primary');
+                color: white;
+                border-radius: 4px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+            .vote-option:hover {
+                background-color: theme('colors.primary');
+                color: white;
+            }
+            
+            .action-buttons {
+                display: flex;
+                gap: 2rem;
+                justify-content: center;
+                margin: 2rem 0 4rem;
+                flex-wrap: wrap;
+            }
+            .action-btn {
+                padding: 0.8rem 2rem;
+                font-family: theme('fontFamily.future');
+                font-size: 1.1rem;
+                border-radius: 6px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                font-weight: 600;
+            }
+            .export-btn {
+                background-color: #22c55e;
+                color: white;
+                border: 2px solid #16a34a;
+                box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+            }
+            .export-btn:hover {
+                background-color: #16a34a;
+                box-shadow: 0 0 15px rgba(34, 197, 94, 0.8);
+            }
+            .clear-btn {
+                background-color: #ef4444;
+                color: white;
+                border: 2px solid #dc2626;
+                box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+            }
+            .clear-btn:hover {
+                background-color: #dc2626;
+                box-shadow: 0 0 15px rgba(239, 68, 68, 0.8);
+            }
+        }
+    </style>
+    
+    <style>
+        @font-face {
+            font-family: "经典特黑简";
+            src: url("path-to-jingdian-tehei.eot");
+            src: url("path-to-jingdian-tehei.eot?#iefix") format("embedded-opentype"),
+                 url("path-to-jingdian-tehei.woff2") format("woff2"),
+                 url("path-to-jingdian-tehei.woff") format("woff"),
+                 url("path-to-jingdian-tehei.ttf") format("truetype");
+            font-weight: normal;
+            font-style: normal;
+        }
+    </style>
+</head>
+<body class="smoke-bg min-h-screen text-white">
+    <div class="absolute top-[5%] left-[2%] w-20 h-20 bg-primary/20 triangle-up -z-10 animate-pulse"></div>
+    <div class="absolute top-[40%] right-[3%] w-24 h-24 bg-primary/15 triangle-up -z-10 animate-pulse" style="animation-delay: 0.4s"></div>
+    <div class="absolute bottom-[30%] left-[5%] w-28 h-28 bg-primary/20 triangle-up -z-10 animate-pulse" style="animation-delay: 0.8s"></div>
+    <div class="absolute bottom-[10%] right-[8%] w-22 h-22 bg-primary/15 triangle-up -z-10 animate-pulse" style="animation-delay: 1.2s"></div>
+    
+    <header class="container mx-auto py-10 px-4 relative">
+        <div class="text-center">
+            <img src="images/program-logo.png" alt="元企划 KingMaker2025" class="logo-img mx-auto">
+            <img src="images/vote-banner.png" alt="为你喜爱的少年投票，助力他们成团出道！" class="slogan-image">
+        </div>
+    </header>
+    
+    <section class="container mx-auto px-4 mb-16">
+        <div class="mb-16 p-6 bg-card/80 rounded-xl red-outer-border">
+            <h3 class="text-[clamp(2rem,4vw,3rem)] section-title top-section-title">1-3名</h3>
+            <div class="row-container">
+                <div class="top2-3-card card-hover">
+                    <div class="bg-cardLight rounded p-6 red-inner-border h-full">
+                        <div class="w-full aspect-square mx-auto triangle-up overflow-hidden mb-4">
+                            <img id="top2-img" src="" alt="第二名" class="w-full h-full object-cover">
+                        </div>
+                        <div class="text-center">
+                            <div class="inline-block red-badge rounded rank-badge">第2名</div>
+                            <h4 class="member-name" id="top2-name">暂无数据</h4>
+                            <p class="text-white/70 text-base mb-4" id="top2-company">--</p>
+                            <span class="bg-primary/20 text-accent px-4 py-2 rounded-full text-base flex items-center gap-1 justify-center mb-4">
+                                <span id="top2-votes">0票</span>
+                            </span>
+                            <button class="vote-btn w-full bg-primary/30 hover:bg-primary text-white text-base px-4 py-2 rounded transition-colors" data-index="" data-name="">
+                                投票
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="top1-card card-hover relative">
+                    <div class="crown">👑</div>
+                    <div class="bg-cardLight rounded p-6 red-inner-border h-full border-3 border-primary">
+                        <div class="w-full aspect-square mx-auto triangle-up overflow-hidden mb-4">
+                            <img id="top1-img" src="" alt="第一名" class="w-full h-full object-cover">
+                        </div>
+                        <div class="text-center">
+                            <div class="inline-block red-badge rounded rank-badge">第1名</div>
+                            <h4 class="member-name" id="top1-name">暂无数据</h4>
+                            <p class="text-white/70 text-base mb-4" id="top1-company">--</p>
+                            <span class="bg-primary/20 text-accent px-4 py-2 rounded-full text-base flex items-center gap-1 justify-center mb-4">
+                                <span id="top1-votes">0票</span>
+                            </span>
+                            <button class="vote-btn w-full bg-primary/40 hover:bg-primary text-white text-base px-4 py-2 rounded transition-colors" data-index="" data-name="">
+                                投票
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="top2-3-card card-hover">
+                    <div class="bg-cardLight rounded p-6 red-inner-border h-full">
+                        <div class="w-full aspect-square mx-auto triangle-up overflow-hidden mb-4">
+                            <img id="top3-img" src="" alt="第三名" class="w-full h-full object-cover">
+                        </div>
+                        <div class="text-center">
+                            <div class="inline-block red-badge rounded rank-badge">第3名</div>
+                            <h4 class="member-name" id="top3-name">暂无数据</h4>
+                            <p class="text-white/70 text-base mb-4" id="top3-company">--</p>
+                            <span class="bg-primary/20 text-accent px-4 py-2 rounded-full text-base flex items-center gap-1 justify-center mb-4">
+                                <span id="top3-votes">0票</span>
+                            </span>
+                            <button class="vote-btn w-full bg-primary/30 hover:bg-primary text-white text-base px-4 py-2 rounded transition-colors" data-index="" data-name="">
+                                投票
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mb-16 p-6 bg-card/80 rounded-xl red-outer-border">
+            <h3 class="text-[clamp(2rem,4vw,3rem)] section-title top-section-title">4-11名</h3>
+            <div id="row-4-11" class="flex flex-col">
+                <div class="sub-row" id="row-4-7"></div>
+                <div class="sub-row" id="row-8-11"></div>
+            </div>
+        </div>
+        
+        <div class="mb-16 p-6 bg-card/80 rounded-xl border border-primary/30">
+            <h3 class="text-[clamp(1.8rem,3vw,2.5rem)] section-title">12-22名</h3>
+            <div id="row-12-22" class="row-container"></div>
+        </div>
+        
+        <div class="mb-16 p-6 bg-card/80 rounded-xl border border-primary/30">
+            <h3 class="text-[clamp(1.8rem,3vw,2.5rem)] section-title">23-33名</h3>
+            <div id="row-23-33" class="row-container"></div>
+        </div>
+        
+        <div class="mb-16 p-6 bg-card/80 rounded-xl border border-primary/30">
+            <h3 class="text-[clamp(1.8rem,3vw,2.5rem)] section-title">34-55名</h3>
+            <div id="row-34-55" class="row-container"></div>
+        </div>
+        
+        <div class="mb-16 p-6 bg-card/80 rounded-xl border border-primary/30">
+            <h3 class="text-[clamp(1.8rem,3vw,2.5rem)] section-title">56-98名</h3>
+            <div id="row-56-98" class="row-container"></div>
+        </div>
+    </section>
+    
+    <section class="container mx-auto px-4 mb-16">
+        <div class="relative max-w-md mx-auto">
+            <input type="text" id="search-input" placeholder="搜索少年姓名..." 
+                   class="bg-cardLight border-2 border-primary/70 rounded px-4 py-3 w-full text-white font-sans text-lg">
+            <button class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-primary text-white px-3 py-1 rounded text-sm font-future">
+                搜索
+            </button>
+        </div>
+    </section>
+    
+    <section class="container mx-auto px-4">
+        <div class="action-buttons">
+            <button id="exportExcel" class="action-btn export-btn">
+                <i class="fa fa-download mr-2"></i>导出Excel排名表
+            </button>
+            <button id="clearAllVotes" class="action-btn clear-btn">
+                <i class="fa fa-trash mr-2"></i>清空所有投票数据
+            </button>
+        </div>
+    </section>
+    
+    <div class="vote-modal" id="voteModal">
+        <div class="modal-content">
+            <h3 class="text-2xl font-future mb-4 text-accent" id="modalTitle">为 <span></span> 投票</h3>
+            <p class="mb-4 text-white/80">请选择或输入票数：</p>
+            <div class="vote-options">
+                <div class="vote-option" data-value="1">1票</div>
+                <div class="vote-option" data-value="5">5票</div>
+                <div class="vote-option" data-value="10">10票</div>
+                <div class="vote-option" data-value="20">20票</div>
+                <div class="vote-option" data-value="50">50票</div>
+            </div>
+            <input type="number" min="1" value="1" class="vote-amount" id="voteAmount">
+            <div class="flex gap-3 mt-4">
+                <button class="flex-1 bg-primary text-white py-2 rounded font-future" id="confirmVote">确认投票</button>
+                <button class="flex-1 bg-cardLight border border-primary text-white py-2 rounded font-future" id="cancelVote">取消</button>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="bg-card/80 border-t border-primary/50 py-6 px-4 mt-16">
+        <div class="container mx-auto text-center text-white/60 text-sm font-sans">
+            <p>元企划 KingMaker2025 © 2025</p>
+            <p class="mt-2">为你喜爱的少年投票</p>
+        </div>
+    </footer>
+
+    <script>
+        let currentVoteIndex = null;
+
+        // 【核心修复1】强制重置正确的成员数据（index 1-98连续唯一，与图片文件名对应）
+        const defaultMembers = [
+            { index: 1, name: '百里光耀', company: '启点传媒', votes: 0 },
+            { index: 2, name: '蔡程哲', company: '声浪音乐', votes: 0 },
+            { index: 3, name: '常子聪', company: '朗星娱乐', votes: 0 },
+            { index: 4, name: '陈响', company: '乐境音乐', votes: 0 },
+            { index: 5, name: '陈雨鑫', company: '拾光文化', votes: 0 },
+            { index: 6, name: '成乾', company: '季风娱乐', votes: 0 },
+            { index: 7, name: '程瑄旗', company: '云帆传媒', votes: 0 },
+            { index: 8, name: '种子轩', company: '未来镜传媒', votes: 0 },
+            { index: 9, name: '戴树涵', company: '悦动传媒', votes: 0 },
+            { index: 10, name: '戴旭', company: '视野娱乐', votes: 0 },
+            { index: 11, name: '邓凌洲', company: '星云影视', votes: 0 },
+            { index: 12, name: '杜骏', company: '季风娱乐', votes: 0 },
+            { index: 13, name: '段正宇', company: '光年文化', votes: 0 },
+            { index: 14, name: '方泽川', company: '聚星娱乐', votes: 0 },
+            { index: 15, name: '凤泽铭', company: '个人练习生', votes: 0 },
+            { index: 16, name: '付新云', company: '中星环球', votes: 0 },
+            { index: 17, name: '高翌喆', company: 'PM律动传媒', votes: 0 },
+            { index: 18, name: '庚浩宇', company: 'NTL联艺', votes: 0 },
+            { index: 19, name: '顾燃', company: '燥点星工场', votes: 0 },
+            { index: 20, name: '郭煜', company: '朗星娱乐', votes: 0 },
+            { index: 21, name: '韩泽', company: '燥点星工场', votes: 0 },
+            { index: 22, name: '何星宇', company: '星芒传媒', votes: 0 },
+            { index: 23, name: '贺洋辰', company: '拾光文化', votes: 0 },
+            { index: 24, name: '纪凌昊', company: '少年纪文化', votes: 0 },
+            { index: 25, name: '江乐', company: '乐境音乐', votes: 0 },
+            { index: 26, name: '江世豪', company: '聚星娱乐', votes: 0 },
+            { index: 27, name: '姜子熙', company: '活力星工作室', votes: 0 },
+            { index: 28, name: '蒋钰烁', company: '潮野声局', votes: 0 },
+            { index: 29, name: '孔路阳', company: '少年纪文化', votes: 0 },
+            { index: 30, name: '赖皓宇', company: '活力星工作室', votes: 0 },
+            { index: 31, name: '冷梓豪', company: '华曜东方', votes: 0 },
+            { index: 32, name: '黎鸣珂', company: '潮向文化', votes: 0 },
+            { index: 33, name: '李汉霖', company: '个人练习生', votes: 0 },
+            { index: 34, name: '李华', company: '未来镜传媒', votes: 0 },
+            { index: 35, name: '李子真', company: 'NTL联艺', votes: 0 },
+            { index: 36, name: '梁逸轩', company: '启点传媒', votes: 0 },
+            { index: 37, name: '林以安', company: '拾光文化', votes: 0 },
+            { index: 38, name: '林熠', company: '少年纪文化', votes: 0 },
+            { index: 39, name: '凌钧', company: '乐境音乐', votes: 0 },
+            { index: 40, name: '凌俊宇', company: '萤火娱乐', votes: 0 },
+            { index: 41, name: '刘嘉许', company: '启点传媒', votes: 0 },
+            { index: 42, name: '刘清', company: '个人练习生', votes: 0 },
+            { index: 43, name: '刘曜灿', company: '光合传媒', votes: 0 },
+            { index: 44, name: '娄嘉俊', company: '星芒传媒', votes: 0 },
+            { index: 45, name: '卢锦灏', company: '光合传媒', votes: 0 },
+            { index: 46, name: '罗冠羽', company: '拾光文化', votes: 0 },
+            { index: 47, name: '吕梦森', company: '星云影视', votes: 0 },
+            { index: 48, name: '米涵', company: '少年纪文化', votes: 0 },
+            { index: 49, name: '念昊沅', company: '活力星工作室', votes: 0 },
+            { index: 50, name: '欧阳迪', company: '光年文化', votes: 0 },
+            { index: 51, name: '潘宇勋', company: '季风娱乐', votes: 0 },
+            { index: 52, name: '齐书野', company: '聚星娱乐', votes: 0 },
+            { index: 53, name: '齐琰凡', company: '拾光文化', votes: 0 },
+            { index: 54, name: '钱宇阳', company: '华曜东方', votes: 0 },
+            { index: 55, name: '秦毅', company: '燥点星工场', votes: 0 },
+            { index: 56, name: '邱启腾', company: '潮向文化', votes: 0 },
+            { index: 57, name: '屈俊涵', company: '萤火娱乐', votes: 0 },
+            { index: 58, name: '任浩奇', company: '悦动传媒', votes: 0 },
+            { index: 59, name: '石帆程', company: '星芒传媒', votes: 0 },
+            { index: 60, name: '石名赫', company: '中星环球', votes: 0 },
+            { index: 61, name: '宋博潇', company: '个人练习生', votes: 0 },
+            { index: 62, name: '苏淇钧', company: '少年纪文化', votes: 0 },
+            { index: 63, name: '谭亦琛', company: '潮野声局', votes: 0 },
+            { index: 64, name: '田曦凡', company: '潮向文化', votes: 0 },
+            { index: 65, name: '童恩泽', company: '萤火娱乐', votes: 0 },
+            { index: 66, name: '万昊然', company: '萤火娱乐', votes: 0 },
+            { index: 67, name: '王奕珩', company: 'PM律动传媒', votes: 0 },
+            { index: 68, name: '魏书', company: '季风娱乐', votes: 0 },
+            { index: 69, name: '魏智宇', company: '朗星娱乐', votes: 0 },
+            { index: 70, name: '文叶', company: '云帆传媒', votes: 0 },
+            { index: 71, name: '吴奕同', company: '未来镜传媒', votes: 0 },
+            { index: 72, name: '武哲', company: '启点传媒', votes: 0 },
+            { index: 73, name: '夏柏千', company: '星芒传媒', votes: 0 },
+            { index: 74, name: '萧浩圆', company: '声浪音乐', votes: 0 },
+            { index: 75, name: '萧纪轩', company: 'PM律动传媒', votes: 0 },
+            { index: 76, name: '谢丞', company: '华曜东方', votes: 0 },
+            { index: 77, name: '徐健', company: '乐境音乐', votes: 0 },
+            { index: 78, name: '许天瑞', company: '悦动传媒', votes: 0 },
+            { index: 79, name: '许由韬', company: '星云影视', votes: 0 },
+            { index: 80, name: '言树恺', company: '视野娱乐', votes: 0 },
+            { index: 81, name: '杨雨辰', company: '个人练习生', votes: 0 },
+            { index: 82, name: '易梓泓', company: '少年纪文化', votes: 0 },
+            { index: 83, name: '尹俊锡', company: 'NTL联艺', votes: 0 },
+            { index: 84, name: '于子尧', company: '悦动传媒', votes: 0 },
+            { index: 85, name: '余墨', company: '中星环球', votes: 0 },
+            { index: 86, name: '郁子睿', company: 'PM律动传媒', votes: 0 },
+            { index: 87, name: '原海', company: '启点传媒', votes: 0 },
+            { index: 88, name: '越琪航', company: '星芒传媒', votes: 0 },
+            { index: 89, name: '詹奕同', company: '光年文化', votes: 0 },
+            { index: 90, name: '占子骞', company: '光合传媒', votes: 0 },
+            { index: 91, name: '张嘉木', company: '潮野声局', votes: 0 },
+            { index: 92, name: '张一诺', company: '季风娱乐', votes: 0 },
+            { index: 93, name: '赵凯唱', company: '声浪音乐', votes: 0 },
+            { index: 94, name: '赵向晨', company: '拾光文化', votes: 0 },
+            { index: 95, name: '赵游', company: '朗星娱乐', votes: 0 },
+            { index: 96, name: '郑晋', company: '萤火娱乐', votes: 0 },
+            { index: 97, name: '钟灿', company: 'NTL联艺', votes: 0 },
+            { index: 98, name: '朱东辰', company: '星芒传媒', votes: 0 }
+        ];
+
+        // 【核心修复2】覆盖本地存储的错误数据，确保每次加载都是正确的index映射
+        localStorage.setItem('kingmakerVotes', JSON.stringify(defaultMembers));
+        let members = JSON.parse(localStorage.getItem('kingmakerVotes'));
+
+        // 【核心修复3】二次校验index（防止异常数据）
+        members = members.map((member, idx) => ({
+            ...member,
+            index: idx + 1 // 强制index与数组下标对应（1-98）
+        }));
+        localStorage.setItem('kingmakerVotes', JSON.stringify(members));
+
+        const rows = {
+            '4-7': document.getElementById('row-4-7'),
+            '8-11': document.getElementById('row-8-11'),
+            '12-22': document.getElementById('row-12-22'),
+            '23-33': document.getElementById('row-23-33'),
+            '34-55': document.getElementById('row-34-55'),
+            '56-98': document.getElementById('row-56-98')
+        };
+        const searchInput = document.getElementById('search-input');
+        const voteModal = document.getElementById('voteModal');
+        const voteAmount = document.getElementById('voteAmount');
+        const confirmVote = document.getElementById('confirmVote');
+        const cancelVote = document.getElementById('cancelVote');
+        const modalTitleSpan = document.querySelector('#modalTitle span');
+        const voteOptions = document.querySelectorAll('.vote-option');
+
+        // 【关键】图片路径严格绑定成员index（确保1.png对应index1，以此类推）
+        function getMemberImage(index) {
+            // 请确保你的images文件夹中，图片命名为「1.png、2.png...98.png」，与index完全匹配
+            return `images/${index}.png`;
+        }
+
+        function getRowByRank(rank) {
+            if (rank >= 4 && rank <= 7) return '4-7';
+            if (rank >= 8 && rank <= 11) return '8-11';
+            if (rank >= 12 && rank <= 22) return '12-22';
+            if (rank >= 23 && rank <= 33) return '23-33';
+            if (rank >= 34 && rank <= 55) return '34-55';
+            if (rank >= 56 && rank <= 98) return '56-98';
+            return null;
+        }
+
+        function renderMembers(filteredMembers = null) {
+            Object.values(rows).forEach(row => row.innerHTML = '');
+            const sortedMembers = [...members].sort((a, b) => b.votes - a.votes);
+            updateTop3Display(sortedMembers);
+            
+            const membersToRender = filteredMembers 
+                ? filteredMembers.slice(3) 
+                : sortedMembers.slice(3);
+            
+            membersToRender.forEach((member, index) => {
+                const rank = 3 + index + 1;
+                const rowKey = getRowByRank(rank);
+                
+                if (rowKey && rows[rowKey]) {
+                    let cardBg = 'bg-cardLight';
+                    let borderClass = 'border border-primary/30';
+                    let badgeClass = 'bg-primary/20 text-secondary';
+                    let voteBtnClass = 'bg-secondary/20 hover:bg-secondary text-primary';
+                    let voteCountClass = 'bg-primary/20 text-white';
+                    
+                    if (rank <= 11) {
+                        borderClass = 'red-inner-border';
+                        badgeClass = 'red-badge';
+                        voteBtnClass = 'bg-primary/30 hover:bg-primary text-white';
+                        voteCountClass = 'bg-primary/20 text-accent';
+                    }
+                    
+                    const card = document.createElement('div');
+                    card.className = 'member-card card-hover';
+                    card.innerHTML = `
+                        <div class="${cardBg} rounded p-5 ${borderClass} h-full">
+                            <div class="w-full aspect-square mx-auto triangle-up overflow-hidden mb-4">
+                                <img src="${getMemberImage(member.index)}" alt="${member.name}" class="w-full h-full object-cover">
+                            </div>
+                            <div class="text-center">
+                                <div class="inline-block ${badgeClass} rounded rank-badge">第${rank}名</div>
+                                <h4 class="member-name">${member.name}</h4>
+                                <p class="text-white/70 text-base mb-4">${member.company}</p>
+                                <span class="${voteCountClass} px-4 py-2 rounded-full text-base flex items-center gap-1 justify-center mb-4">
+                                    <span class="vote-count">${member.votes}票</span>
+                                </span>
+                                <button class="vote-btn w-full ${voteBtnClass} text-base px-4 py-2 rounded transition-colors" 
+                                        data-index="${member.index}" data-name="${member.name}">
+                                    投票
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    rows[rowKey].appendChild(card);
+                }
+            });
+            
+            bindVoteEvents();
+        }
+
+        function bindVoteEvents() {
+            const voteBtns = document.querySelectorAll('.vote-btn');
+            voteBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    const name = this.getAttribute('data-name');
+                    
+                    currentVoteIndex = index;
+                    modalTitleSpan.textContent = name;
+                    voteAmount.value = 1;
+                    voteModal.classList.add('active');
+                });
+            });
+        }
+
+        function updateTop3Display(sortedMembers) {
+            if (sortedMembers.length >= 3) {
+                // TOP1
+                document.getElementById('top1-name').textContent = sortedMembers[0].name;
+                document.getElementById('top1-company').textContent = sortedMembers[0].company;
+                document.getElementById('top1-votes').textContent = `${sortedMembers[0].votes}票`;
+                document.getElementById('top1-img').src = getMemberImage(sortedMembers[0].index);
+                document.querySelector('.top1-card .vote-btn').setAttribute('data-index', sortedMembers[0].index);
+                document.querySelector('.top1-card .vote-btn').setAttribute('data-name', sortedMembers[0].name);
+                
+                // TOP2
+                document.getElementById('top2-name').textContent = sortedMembers[1].name;
+                document.getElementById('top2-company').textContent = sortedMembers[1].company;
+                document.getElementById('top2-votes').textContent = `${sortedMembers[1].votes}票`;
+                document.getElementById('top2-img').src = getMemberImage(sortedMembers[1].index);
+                document.querySelector('.top2-3-card:first-child .vote-btn').setAttribute('data-index', sortedMembers[1].index);
+                document.querySelector('.top2-3-card:first-child .vote-btn').setAttribute('data-name', sortedMembers[1].name);
+                
+                // TOP3
+                document.getElementById('top3-name').textContent = sortedMembers[2].name;
+                document.getElementById('top3-company').textContent = sortedMembers[2].company;
+                document.getElementById('top3-votes').textContent = `${sortedMembers[2].votes}票`;
+                document.getElementById('top3-img').src = getMemberImage(sortedMembers[2].index);
+                document.querySelector('.top2-3-card:last-child .vote-btn').setAttribute('data-index', sortedMembers[2].index);
+                document.querySelector('.top2-3-card:last-child .vote-btn').setAttribute('data-name', sortedMembers[2].name);
+            }
+        }
+
+        // 搜索功能
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase().trim();
+            if (searchTerm === '') {
+                renderMembers();
+            } else {
+                const filtered = members.filter(member => 
+                    member.name.toLowerCase().includes(searchTerm) || 
+                    member.company.toLowerCase().includes(searchTerm)
+                ).sort((a, b) => b.votes - a.votes);
+                renderMembers(filtered);
+            }
+        });
+
+        // 投票弹窗交互
+        voteOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                voteAmount.value = this.getAttribute('data-value');
+            });
+        });
+
+        confirmVote.addEventListener('click', function() {
+            if (currentVoteIndex === null) return;
+            let amount = parseInt(voteAmount.value) || 1;
+            amount = Math.max(1, amount);
+            
+            const member = members.find(m => m.index === currentVoteIndex);
+            if (member) {
+                member.votes += amount;
+                localStorage.setItem('kingmakerVotes', JSON.stringify(members));
+                voteModal.classList.remove('active');
+                setTimeout(() => renderMembers(), 300);
+            }
+        });
+
+        cancelVote.addEventListener('click', () => {
+            voteModal.classList.remove('active');
+            currentVoteIndex = null;
+        });
+
+        voteModal.addEventListener('click', e => {
+            if (e.target === voteModal) {
+                voteModal.classList.remove('active');
+                currentVoteIndex = null;
+            }
+        });
+
+        // 导出Excel功能
+        document.getElementById('exportExcel').addEventListener('click', function() {
+            const sortedData = [...members].sort((a, b) => b.votes - a.votes);
+            const excelData = sortedData.map((member, index) => ({
+                排名: index + 1,
+                编号: member.index,
+                姓名: member.name,
+                公司: member.company,
+                票数: member.votes
+            }));
+            
+            const worksheet = XLSX.utils.json_to_sheet(excelData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "排名表");
+            XLSX.writeFile(workbook, `KingMaker2025排名_${new Date().toLocaleDateString()}.xlsx`);
+        });
+
+        // 清空投票数据功能
+        document.getElementById('clearAllVotes').addEventListener('click', function() {
+            if (confirm('确定要清空所有投票数据吗？此操作不可恢复！')) {
+                members.forEach(member => {
+                    member.votes = 0;
+                });
+                localStorage.setItem('kingmakerVotes', JSON.stringify(members));
+                renderMembers();
+                alert('所有投票数据已清空！');
+            }
+        });
+
+        // 初始化渲染
+        renderMembers();
+    </script>
+</body>
+</html>
